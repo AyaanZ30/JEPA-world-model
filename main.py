@@ -5,8 +5,7 @@ Run this with: python scaffold.py
 Uses functions defined in model.py.
 """
 
-from model import *  # noqa: F401, F403 (pulls in your solution functions)
-
+from model import *  
 """End-to-end demo of an action-conditioned JEPA world model (LeCun-style).
 
 Story: an untrained encoder gives COLLAPSED representations (tiny std) --

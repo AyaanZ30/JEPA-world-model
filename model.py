@@ -5,10 +5,11 @@ Assembled from your step-by-step solutions.
 """
 
 import numpy as np
+import torch 
+import torch.nn as nn 
+import torch.nn.functional as F
 
 # Step 1 - init_env_state
-import torch 
-
 def init_env_state(room_size: int = 8, seed: int | None = None) -> torch.Tensor:
 	if seed is not None:
 		torch.manual_seed(seed)
@@ -57,9 +58,6 @@ def env_step(state: torch.Tensor, action: int, room_size: int = 8) -> tuple[torc
 	return (next_state, obs)
 
 # Step 6 - collect_random_transitions
-import numpy as np 
-import torch 
-
 def collect_random_transitions(num_transitions: int, room_size: int = 8, seed: int = 0) -> dict:
     # obs : (N, 1, H, W) => render room before taking action [o_t]
     # actions : (N,) => (long) action value chosen at randon {0,1,2,3} [a_t]
@@ -125,8 +123,7 @@ def init_encoder_params(obs_channels: int = 1, room_size: int = 8, latent_dim: i
     return params
 
 # Step 9 - encoder_forward
-import torch.nn as nn 
-import torch.nn.functional as F
+
 
 def encoder_forward(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:        
     conv1_w = encoder_params['conv1_w']; conv1_b = encoder_params['conv1_b'] 
@@ -143,8 +140,6 @@ def encoder_forward(obs: torch.Tensor, encoder_params: dict) -> torch.Tensor:
     return F.linear(x, weight=fc_w, bias=fc_b)
 
 # Step 10 - init_target_encoder
-import numpy as np 
-
 def init_target_encoder(encoder_params: dict) -> dict:
     # TODO: Create the EMA target encoder by deep-copying the online encoder params.
     if not encoder_params:
@@ -197,7 +192,6 @@ def embed_action(actions: torch.Tensor, predictor_params: dict) -> torch.Tensor:
     return action_embedding_table[actions]
 
 # Step 15 - predictor_forward
-import torch.nn.functional as F 
 
 def predictor_forward(embeddings: torch.Tensor, actions: torch.Tensor, predictor_params: dict) -> torch.Tensor:
     # embeddings => (B, latent_dim), actions => (B,)
@@ -228,8 +222,6 @@ def prediction_loss(predicted: torch.Tensor, target: torch.Tensor) -> torch.Tens
     return torch.mean(torch.square(predicted - target))
 
 # Step 18 - variance_loss
-import torch.nn.functional as F 
-
 def variance_loss(embeddings: torch.Tensor, gamma: float = 1.0, eps: float = 1e-4) -> torch.Tensor:
     # embeddings : (B, D)
 

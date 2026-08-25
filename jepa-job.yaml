@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: jepa-experiment-job
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: jepa-experiment
+    spec:
+      containers:
+      - name: jepa-runner
+        image: jepa-world-model:v1
+        imagePullPolicy: Never
+        resources:
+          requests:
+            memory: "512Mi" 
+            cpu: "500m"
+          limits:
+            memory: "1800Mi"
+            cpu: "1.5"
+      restartPolicy: Never
