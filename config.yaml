@@ -1,0 +1,11 @@
+room_size: 6
+agent_size: 1
+embed_dim: 16
+n_train_transitions: 512
+n_epochs: 1500
+batch_size: 32
+n_probe_samples: 512
+n_eval_episodes: 10
+max_steps: 20
+n_sequences: 64
+horizon: 5

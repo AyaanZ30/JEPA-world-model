@@ -5,7 +5,7 @@ Build an action-conditioned Joint Embedding Predictive Architecture (JEPA) world
 ## How to run
 
 ```bash
-python scaffold.py
+python main.py
 ```
 
 ## Steps
