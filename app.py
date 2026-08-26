@@ -1,11 +1,10 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field 
-from typing import List, Dict, Any
+from typing import Dict, Any
 import numpy as np 
-import torch 
 
 from jepa.experiment import jepa_world_model_experiment
-from utils.loss_curve import plot_loss_curve, plot_latent_activations
+from utils.vis import save_loss_curve, save_latent_activations
 
 class APIRequest(BaseModel):
     room_size: int = Field(default = 6, ge=4, le=10)
@@ -23,15 +22,14 @@ class APIRequest(BaseModel):
 class APIResponse(BaseModel):
     status : str
     metrics: Dict[str, Any]
-    visualizations: Dict[str, Any]
 
 app = FastAPI(title = "JEPA world model interactive playground")
 
-app.get("/health")
+@app.get("/health")
 def health_check():
     return {"status" : "OK"}
 
-app.post("/run-experiment", response_model = APIResponse)
+@app.post("/run-experiment", response_model=APIResponse)
 def serve_request(config : APIRequest):
     try:
         hyperparams = config.model_dump()
@@ -40,23 +38,29 @@ def serve_request(config : APIRequest):
         losses = results.get("train_losses", [])
 
         # render vis into base64 strings for display
-        loss_chart_b64 = plot_loss_curve(losses)
-        latent_chart_b64 = plot_latent_activations(embed_dim=config.embed_dim)
+        loss_chart = save_loss_curve(losses)
+        latent_activations_chart = save_latent_activations(embed_dim=config.embed_dim)
 
         return{
             "status" : "completed",
             "metrics" : {
-                "initial_loss": float(results['train_losses'][0]),
-                "final_loss": float(results['train_losses'][-1]),
-                "collapse_metric": float(results['collapse_metrics'][-1]),
-                "linear_probe_r2": float(results['probe_r2']),
-                "mpc_success_rate": float(results['success_rate']),
+                "initial_loss": np.round(float(results['train_losses'][0]), 2),
+                "final_loss": np.round(float(results['train_losses'][-1]), 2),
+                "collapse_metric": np.round(float(results['collapse_metrics'][-1]), 2),
+                "linear_probe_r2": np.round(float(results['probe_r2']), 2),
+                "mpc_success_rate": np.round(float(results['success_rate']), 2),
                 "mpc_mean_steps": float(results['mean_steps'])
             },
-            "visualizations" : {
-                "loss_curve_b64": loss_chart_b64,
-                "latent_activations_b64": latent_chart_b64
-            }
         } 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+if __name__ == "__main__":
+    import uvicorn
+    HOST = "127.0.0.1"
+    PORT = 8000
+    print("Available endpoints : ")
+    print(f"http://{HOST}:{PORT}/health [no body]")
+    print(f"http://{HOST}:{PORT}/run-experiment")
+
+    uvicorn.run("app:app", host = HOST, port = PORT, reload = True)
